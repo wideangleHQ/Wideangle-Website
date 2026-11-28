@@ -1,0 +1,89 @@
+/* ==========================================================================
+   WideAngle 2.0 — Centralized Design Tokens (Dark-Theme Only)
+   Source of truth: Official WideAngle Brand Palette & Typography
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Brand Palette */
+  --wa-black: #000000;
+  --wa-signal-yellow: #fff600;
+  --wa-amber: #ffb700;
+  --wa-cream: #fff3a7;
+  --wa-white: #ffffff;
+
+  /* Semantic Surface & UI Tokens (Dark-Theme Only) */
+  --background: var(--wa-black);
+  --foreground: var(--wa-white);
+  --card: var(--wa-black);
+  --card-foreground: var(--wa-white);
+  --popover: var(--wa-black);
+  --popover-foreground: var(--wa-white);
+  --primary: var(--wa-signal-yellow);
+  --primary-foreground: var(--wa-black);
+  --secondary: var(--wa-amber);
+  --secondary-foreground: var(--wa-black);
+  --muted: rgba(255, 255, 255, 0.08);
+  --muted-foreground: rgba(255, 255, 255, 0.64);
+  --accent: var(--wa-cream);
+  --accent-foreground: var(--wa-black);
+  --destructive: var(--wa-amber);
+  --destructive-foreground: var(--wa-black);
+  --border: rgba(255, 255, 255, 0.14);
+  --input: rgba(255, 255, 255, 0.18);
+  --ring: var(--wa-signal-yellow);
+
+  /* Typography — Website 2.0: Clash Display + Satoshi (design.md §3).
+     Mono uses the OS monospace stack: no licensed mono file is in the repo yet. */
+  --wa-font-display: var(--font-clash), sans-serif;
+  --wa-font-body: var(--font-satoshi), sans-serif;
+  --wa-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+
+  /* Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --space-section-sm: 4rem;
+  --space-section-md: 6rem;
+  --space-section-lg: 8rem;
+
+  /* Border Radius System (15px Standard) */
+  --radius-card: 15px;
+  --radius-panel: 15px;
+  --radius-media: 15px;
+  --radius-control: 15px;
+  --radius-surface: 15px;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+
+  /* Responsive Container Widths */
+  --container-sm: 480px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1440px;
+  --container-2xl: 1920px;
+  --container-gutter: clamp(1rem, 4vw, 3rem);
+
+  /* Motion Timing (design.md §6) */
+  --duration-fast: 200ms;
+  --duration-base: 300ms;
+  --duration-reveal: 600ms;
+  --duration-image: 700ms;
+  --ease-brand: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-interactive: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Hairlines */
+  --line: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.28);
+  --surface-1: #0a0a0a;
+}

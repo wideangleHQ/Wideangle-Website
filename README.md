@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# WideAngle Website 2.0
 
-## Getting Started
+Frontend architecture foundation for the WideAngle 2.0 website, built with Next.js App Router, TypeScript (strict mode), Tailwind CSS v4, and shadcn/ui.
 
-First, run the development server:
+## Technology Stack
+
+- **Framework**: Next.js 16 (App Router)
+- **Language**: TypeScript (strict mode)
+- **Styling**: Tailwind CSS v4 (`@tailwindcss/turbopack`)
+- **Component Foundation**: shadcn/ui (`components.json`)
+- **Icons**: Lucide React
+- **Package Manager**: `npm` (`package-lock.json`)
+
+## Prerequisites
+
+- **Node.js**: `>= 20.x` (verified with `v24.4.1`)
+- **npm**: `>= 10.x` (verified with `11.6.0`)
+
+## Installation
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Copy `.env.example` to `.env.local` if you need to override local environment variables:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cp .env.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Development Commands
 
-## Learn More
+```bash
+npm run dev        # Start Next.js development server
+npm run typecheck  # Run TypeScript compiler check (tsc --noEmit)
+npm run lint       # Run ESLint
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Build & Production
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run build      # Create production build
+npm run start      # Serve production build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Folder Structure Overview
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `public/` — Static media (`images/`, `icons/`, `fonts/`, `videos/`, `models/`)
+- `src/app/` — App Router routes (`about/`, `services/`, `work/`, `shop/`, `contact/`), root layout, and global styles
+- `src/components/` — UI primitives (`ui/`), layout (`layout/`), sections (`sections/`), shared (`shared/`), and isolated 3D scenes (`3d/`)
+- `src/features/` — Domain feature modules (`about/`, `services/`, `portfolio/`, `contact/`)
+- `src/hooks/` — Shared custom React hooks
+- `src/lib/` — Utilities, constants, and typed site config
+- `src/types/` — Shared TypeScript types
+- `src/data/` — Static structured content
+- `src/store/` — Global Zustand stores (when required)
+- `src/styles/` — Centralized CSS design tokens (`tokens.css`)
+- `docs/` — Project documentation ([PROJECT_STRUCTURE.md](./docs/PROJECT_STRUCTURE.md), [ARCHITECTURE.md](./docs/ARCHITECTURE.md), [DEVELOPMENT_GUIDELINES.md](./docs/DEVELOPMENT_GUIDELINES.md), [DEPENDENCIES.md](./docs/DEPENDENCIES.md))
