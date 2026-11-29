@@ -8,17 +8,33 @@ export interface WorkImage {
   id: string;
   /** width / height — row height is fixed, so this sets the tile width */
   ratio: number;
+  /** Optional mobile aspect ratio for responsive full-screen expansion */
+  mobileRatio?: number;
   src?: string;
+  mobileSrc?: string;
   alt?: string;
   title: string | null;
   category: string | null;
 }
 
-const img = (id: string, ratio: number): WorkImage => ({
+const img = (
+  id: string,
+  ratio: number,
+  extra?: {
+    mobileRatio?: number;
+    src?: string;
+    mobileSrc?: string;
+    title?: string;
+    category?: string;
+  },
+): WorkImage => ({
   id,
   ratio,
-  title: null,
-  category: null,
+  mobileRatio: extra?.mobileRatio,
+  src: extra?.src,
+  mobileSrc: extra?.mobileSrc,
+  title: extra?.title ?? null,
+  category: extra?.category ?? null,
 });
 
 export const workImages: Record<string, WorkImage> = Object.fromEntries(
@@ -35,8 +51,10 @@ export const workImages: Record<string, WorkImage> = Object.fromEntries(
     img("project-10", 16 / 10),
     img("project-11", 4 / 5),
     img("project-12", 3 / 2),
-    // Landscape suits the full-screen expansion; any ratio works (object-fit: cover).
-    img("project-featured", 16 / 9),
+    // Landscape 16:9 on desktop; responsive 9:16 on mobile for uncropped edge-to-edge coverage.
+    img("project-featured", 16 / 9, {
+      mobileRatio: 9 / 16,
+    }),
   ].map((i) => [i.id, i]),
 );
 

@@ -9,7 +9,6 @@ import { FourWings } from "@/components/home/FourWings";
 import { OurClients } from "@/components/home/clients/OurClients";
 import { WhyWideAngle } from "@/components/home/WhyWideAngle";
 import { HowWeWork } from "@/components/home/HowWeWork";
-import { ContactSection } from "@/components/home/ContactSection";
 
 export default function HomePage() {
   return (
@@ -32,7 +31,6 @@ export default function HomePage() {
           <OurClients />
           <WhyWideAngle />
           <HowWeWork />
-          <ContactSection />
         </main>
         <Footer />
       </div>

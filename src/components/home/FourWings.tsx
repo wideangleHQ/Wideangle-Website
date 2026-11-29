@@ -1,10 +1,16 @@
 "use client";
 
+import Image, { type StaticImageData } from "next/image";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { PENDING, services } from "@/data/home";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { cn } from "@/lib/utils";
 import type { Service } from "@/types";
+
+import artworkMedia from "@/assets/Images/One Wing Four Studio/1.png";
+import artworkTech from "@/assets/Images/One Wing Four Studio/2.png";
+import artworkInnovation from "@/assets/Images/One Wing Four Studio/3.png";
+import artworkCommunity from "@/assets/Images/One Wing Four Studio/4.png";
 
 /* Final resting tilt per card (degrees) */
 const DESKTOP_TILT = [-5, 3, -3, 5];
@@ -18,229 +24,53 @@ const CARD_DURATION = 0.32; // last card settles at 0.04 + 3×0.11 + 0.32 = 0.69
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
-/**
- * Per-card visual identities: pure graphics, no text. Each wing keeps a distinct motif
- * (viewfinder, code window, wireframe solid, network) without interface read-outs, invented
- * metrics or index tags — see design.md, "Global Rule — No Decorative Technical Labels".
- */
-
-const visualFrame =
-  "relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[10px] border border-black/10 bg-wa-black p-3 select-none text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_4px_12px_rgba(0,0,0,0.4)]";
-
-function MediaCardVisual() {
-  return (
-    <div aria-hidden className={visualFrame}>
-      {/* Viewfinder crosshair */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-20">
-        <div className="h-full w-px bg-white/40" />
-        <div className="absolute h-px w-full bg-white/40" />
-      </div>
-
-      {/* Viewfinder corner brackets */}
-      <div className="pointer-events-none absolute inset-3">
-        <span className="absolute left-0 top-0 h-3 w-3 border-l border-t border-white/40" />
-        <span className="absolute right-0 top-0 h-3 w-3 border-r border-t border-white/40" />
-        <span className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-white/40" />
-        <span className="absolute bottom-0 right-0 h-3 w-3 border-b border-r border-white/40" />
-      </div>
-
-      {/* Focus target */}
-      <div className="relative flex h-8 w-8 items-center justify-center rounded-sm border border-wa-yellow/40 bg-wa-yellow/[0.04]">
-        <span className="h-1 w-1 rounded-full bg-wa-yellow" />
-      </div>
-    </div>
-  );
+interface WingArtwork {
+  src: StaticImageData;
+  alt: string;
 }
 
-function TechCardVisual() {
-  // Code window drawn as abstract lines (no fake code or numbers)
-  const lines = [
-    { indent: 0, width: "w-[55%]", tone: "bg-white/25" },
-    { indent: 1, width: "w-[40%]", tone: "bg-wa-cream/60" },
-    { indent: 1, width: "w-[62%]", tone: "bg-white/20" },
-    { indent: 2, width: "w-[30%]", tone: "bg-wa-yellow/70" },
-    { indent: 0, width: "w-[18%]", tone: "bg-white/25" },
-  ];
-  return (
-    <div
-      aria-hidden
-      className={cn(visualFrame, "flex-col items-stretch justify-start")}
-    >
-      <div className="flex items-center gap-1 border-b border-white/[0.08] pb-2">
-        <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
-        <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
-        <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
-      </div>
-      <div className="my-auto space-y-2">
-        {lines.map((l, i) => (
-          <span
-            key={i}
-            className={cn("block h-1 rounded-full", l.width, l.tone)}
-            style={{ marginLeft: `${l.indent * 0.75}rem` }}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function InnovationCardVisual() {
-  return (
-    <div aria-hidden className={visualFrame}>
-      {/* Isometric wireframe polyhedron */}
-      <div className="relative flex items-center justify-center">
-        <svg
-          viewBox="0 0 100 50"
-          className="h-14 w-auto overflow-visible"
-          fill="none"
-          stroke="currentColor"
-        >
-          {/* Outer isometric hexagon */}
-          <polygon
-            points="50,4 82,16 82,34 50,46 18,34 18,16"
-            stroke="rgba(255,255,255,0.25)"
-            strokeWidth="0.75"
-          />
-          {/* Inner isometric ribs connecting to center */}
-          <line
-            x1="50"
-            y1="4"
-            x2="50"
-            y2="25"
-            stroke="rgba(255,183,0,0.5)"
-            strokeWidth="0.75"
-          />
-          <line
-            x1="82"
-            y1="16"
-            x2="50"
-            y2="25"
-            stroke="rgba(255,255,255,0.2)"
-            strokeWidth="0.75"
-          />
-          <line
-            x1="82"
-            y1="34"
-            x2="50"
-            y2="25"
-            stroke="rgba(255,255,255,0.2)"
-            strokeWidth="0.75"
-          />
-          <line
-            x1="50"
-            y1="46"
-            x2="50"
-            y2="25"
-            stroke="rgba(255,183,0,0.5)"
-            strokeWidth="0.75"
-          />
-          <line
-            x1="18"
-            y1="34"
-            x2="50"
-            y2="25"
-            stroke="rgba(255,255,255,0.2)"
-            strokeWidth="0.75"
-          />
-          <line
-            x1="18"
-            y1="16"
-            x2="50"
-            y2="25"
-            stroke="rgba(255,255,255,0.2)"
-            strokeWidth="0.75"
-          />
-          {/* Vertex Nodes */}
-          <circle cx="50" cy="4" r="1.5" fill="#FFB700" />
-          <circle cx="82" cy="16" r="1.2" fill="white" />
-          <circle cx="82" cy="34" r="1.2" fill="white" />
-          <circle cx="50" cy="46" r="1.5" fill="#FFB700" />
-          <circle cx="18" cy="34" r="1.2" fill="white" />
-          <circle cx="18" cy="16" r="1.2" fill="white" />
-          <circle cx="50" cy="25" r="2" fill="#FFB700" />
-        </svg>
-      </div>
-    </div>
-  );
-}
-
-function CommunityCardVisual() {
-  // A small network: one yellow hub connected to people around it
-  const nodes = [
-    [20, 14],
-    [44, 6],
-    [72, 10],
-    [86, 30],
-    [64, 44],
-    [34, 42],
-    [10, 32],
-  ];
-  return (
-    <div aria-hidden className={visualFrame}>
-      <svg
-        viewBox="0 0 96 50"
-        className="h-14 w-auto overflow-visible"
-        fill="none"
-      >
-        {nodes.map(([x, y], i) => (
-          <line
-            key={`l${i}`}
-            x1="48"
-            y1="25"
-            x2={x}
-            y2={y}
-            stroke="rgba(255,255,255,0.18)"
-            strokeWidth="0.75"
-          />
-        ))}
-        {nodes.map(([x, y], i) => {
-          const [nx, ny] = nodes[(i + 1) % nodes.length];
-          return (
-            <line
-              key={`r${i}`}
-              x1={x}
-              y1={y}
-              x2={nx}
-              y2={ny}
-              stroke="rgba(255,255,255,0.1)"
-              strokeWidth="0.6"
-            />
-          );
-        })}
-        {nodes.map(([x, y], i) => (
-          <circle
-            key={`n${i}`}
-            cx={x}
-            cy={y}
-            r="1.6"
-            fill="white"
-            fillOpacity="0.75"
-          />
-        ))}
-        <circle cx="48" cy="25" r="3" fill="#FFF600" />
-      </svg>
-    </div>
-  );
-}
-
-const wingVisuals = [
-  MediaCardVisual,
-  TechCardVisual,
-  InnovationCardVisual,
-  CommunityCardVisual,
+const wingArtworks: WingArtwork[] = [
+  {
+    src: artworkMedia,
+    alt: "3D cinematic camera lens with optical glass and gold accents",
+  },
+  {
+    src: artworkTech,
+    alt: "3D laptop displaying programming code in an editor",
+  },
+  {
+    src: artworkInnovation,
+    alt: "3D glowing transparent glass incandescent lightbulb with illuminated filament",
+  },
+  {
+    src: artworkCommunity,
+    alt: "Group of young creative collaborators in active discussion",
+  },
 ];
 
 const wingThemes = [
   // Solid brand cards, alternating Signal Yellow and White; black type on both.
-  { card: "bg-wa-yellow" },
-  { card: "bg-white" },
-  { card: "bg-wa-yellow" },
-  { card: "bg-white" },
+  {
+    card: "bg-wa-yellow",
+    scrim: "from-wa-yellow via-wa-yellow/75 to-transparent",
+  },
+  {
+    card: "bg-white",
+    scrim: "from-white via-white/75 to-transparent",
+  },
+  {
+    card: "bg-wa-yellow",
+    scrim: "from-wa-yellow via-wa-yellow/75 to-transparent",
+  },
+  {
+    card: "bg-white",
+    scrim: "from-white via-white/75 to-transparent",
+  },
 ];
 
 function WingCard({ service, index }: { service: Service; index: number }) {
   const theme = wingThemes[index % wingThemes.length];
-  const VisualComponent = wingVisuals[index % wingVisuals.length];
+  const artwork = wingArtworks[index % wingArtworks.length];
 
   return (
     // Hover transform lives on this inner element; the scroll transform is on its parent, so they never fight.
@@ -250,6 +80,26 @@ function WingCard({ service, index }: { service: Service; index: number }) {
         theme.card,
       )}
     >
+      {/* 3D Artwork fit to card background (edge-to-edge, crops as needed) */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <Image
+          src={artwork.src}
+          alt={artwork.alt}
+          fill
+          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+          className="object-cover object-bottom transition-transform duration-500 ease-[var(--ease-interactive)] group-hover/card:scale-[1.05] motion-reduce:group-hover/card:scale-100"
+          loading="lazy"
+        />
+      </div>
+
+      {/* Subtle top scrim matching card background color for guaranteed text legibility */}
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b to-transparent z-[5]",
+          theme.scrim,
+        )}
+      />
+
       {/* Upper editorial text: black type on the solid card */}
       <div className="relative z-10">
         {/* Exploration indicator only (no service pages yet) */}
@@ -270,17 +120,12 @@ function WingCard({ service, index }: { service: Service; index: number }) {
         {/* Wing Description */}
         <p
           className={cn(
-            "mt-3 text-[0.875rem] leading-relaxed text-wa-black/70 line-clamp-3",
+            "mt-3 text-[0.875rem] leading-relaxed text-wa-black/75 line-clamp-3",
             !service.description && "italic opacity-55",
           )}
         >
           {service.description ?? PENDING.description}
         </p>
-      </div>
-
-      {/* Lower Visual Area: sophisticated dark visual preview pane */}
-      <div className="relative z-10 mt-auto pt-6">
-        <VisualComponent />
       </div>
     </article>
   );

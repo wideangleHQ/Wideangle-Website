@@ -47,11 +47,19 @@ export function GlassButton(props: LinkProps | NativeProps) {
     </>
   );
 
+  // External destinations (e.g. WhatsApp) open in a new tab/app; internal ones use client navigation.
+  const external = "href" in rest && typeof rest.href === "string" && /^https?:/.test(rest.href);
   const control =
     "href" in rest ? (
+      external ? (
+        <a href={rest.href as string} target="_blank" rel="noopener noreferrer" className={inner}>
+          {label}
+        </a>
+      ) : (
       <Link href={rest.href} className={inner}>
         {label}
       </Link>
+      )
     ) : (
       <button type="button" {...rest} className={inner}>
         {label}

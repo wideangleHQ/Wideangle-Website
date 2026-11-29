@@ -91,10 +91,11 @@ export const shop = {
 };
 
 export const contact = {
-  headline: "Start a project.",
-  description: null as string | null,
+  headline: "Let’s make something extraordinary.",
+  description:
+    "Have an idea, a project or something ambitious in mind? Tell us about it. Let’s start a conversation.",
   email: null as string | null,
-  phone: null as string | null,
+  phone: "+91 77880 60261",
 };
 
 export const footer = {

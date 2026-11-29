@@ -41,42 +41,74 @@ function Tile({
     <div
       ref={featuredRef}
       className={cn(
-        "relative h-full flex-none overflow-hidden rounded-[15px] bg-surface-1",
+        "relative h-full flex-none overflow-hidden bg-surface-1",
         featured
-          ? "z-10 bg-[#0d0d0d] max-w-none origin-center"
-          : "max-w-[78vw] md:max-w-none",
+          ? "z-30 bg-wa-black max-w-none origin-center"
+          : "max-w-[78vw] md:max-w-none rounded-[15px]",
       )}
       style={{
-        aspectRatio: image.ratio,
+        aspectRatio: featured ? "var(--featured-aspect, 16 / 9)" : image.ratio,
+        borderRadius: featured ? "var(--featured-radius, 15px)" : undefined,
         opacity: featured ? undefined : "var(--dim)",
       }}
     >
-      {image.src ? (
-        <Image
-          src={image.src}
-          alt=""
-          fill
-          // The featured image ends at full-screen size, so load it at full width and early.
-          sizes={featured ? "100vw" : "(min-width: 768px) 40vw, 78vw"}
-          loading={featured ? "eager" : "lazy"}
-          className={cn(
-            featured ? "object-contain" : "object-cover"
-          )}
+      {/* Expanding backdrop canvas that ensures full-viewport coverage (100vw × 100svh) with zero gaps */}
+      {featured && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-wa-black"
+          style={{
+            width: "var(--canvas-w, 100%)",
+            height: "var(--canvas-h, 100%)",
+            borderRadius: "var(--featured-radius, 15px)",
+          }}
         />
-      ) : (
-        <>
-          <span className="absolute inset-0 ring-1 ring-inset ring-white/[0.06]" />
-          <span
-            className="type-label absolute bottom-3 left-3 text-white/30"
-            style={featured ? { opacity: "var(--label)" } : undefined}
-          >
-            {featured && (
-              <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-wa-yellow align-middle" />
-            )}
-            {image.id}
-          </span>
-        </>
       )}
+
+      {/* Main image / content container — strictly aspect-ratio locked, never cropped, never stretched */}
+      <div
+        className="relative h-full w-full overflow-hidden"
+        style={{
+          borderRadius: featured ? "var(--featured-radius, 15px)" : "inherit",
+        }}
+      >
+        {image.src ? (
+          <Image
+            src={image.src}
+            alt={image.alt || ""}
+            fill
+            // The featured image ends at full-screen size, so load it at full width and early.
+            sizes={featured ? "100vw" : "(min-width: 768px) 40vw, 78vw"}
+            loading={featured ? "eager" : "lazy"}
+            className={cn(
+              featured ? "object-contain" : "object-cover",
+            )}
+          />
+        ) : (
+          <div className="relative h-full w-full flex items-center justify-center bg-[#0d0d0d]">
+            <span
+              className="absolute inset-0 ring-1 ring-inset ring-white/[0.06]"
+              style={
+                featured
+                  ? {
+                      opacity: "var(--featured-border, 1)",
+                      borderRadius: "inherit",
+                    }
+                  : undefined
+              }
+            />
+            <span
+              className="type-label absolute bottom-3 left-3 text-white/30"
+              style={featured ? { opacity: "var(--label)" } : undefined}
+            >
+              {featured && (
+                <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-wa-yellow align-middle" />
+              )}
+              {image.id}
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -135,25 +167,33 @@ export function SelectedWork() {
 
     const measure = () => {
       const vw = stage.clientWidth;
-      const room = (track: HTMLElement) => Math.max(0, track.scrollWidth - vw);
       m.vh = stage.clientHeight;
+
+      // Dynamically select responsive aspect ratio for the featured project
+      const isMobile = vw < 768;
+      const featImg = workImages[featuredId];
+      const targetAspect =
+        isMobile && featImg.mobileRatio ? featImg.mobileRatio : featImg.ratio;
+      stage.style.setProperty("--featured-aspect", String(targetAspect));
+
+      const room = (track: HTMLElement) => Math.max(0, track.scrollWidth - vw);
       m.top = Math.min(room(top), vw * 1.1);
       m.bottom = Math.min(room(bottom), vw * 1.3);
-      // Middle strip ends with the featured tile centred (rows are equal, so it is vertically centred too).
+
+      // Middle strip ends with the featured tile centred horizontally and vertically
       m.midEnd = vw / 2 - (feat.offsetLeft + feat.offsetWidth / 2);
       m.midTravel = Math.max(
         0,
         Math.min(vw * 0.9, m.midEnd + mid.scrollWidth - vw),
       );
-      
+
       // Calculate scale to fit the featured image into viewport while preserving its aspect ratio.
-      // The image uses object-fit: contain, so we scale the container to match viewport dimensions.
-      // This ensures the entire image remains visible without cropping.
+      // The image uses object-contain within its locked aspect ratio, so scaling matches
+      // the limiting dimension to guarantee the entire image remains 100% visible without cropping.
       if (feat.offsetWidth > 0 && feat.offsetHeight > 0) {
         const originalAspect = feat.offsetWidth / feat.offsetHeight;
         const viewportAspect = vw / m.vh;
-        
-        // Determine scale based on the limiting dimension
+
         if (originalAspect > viewportAspect) {
           // Image is wider than viewport ratio - width is the constraint
           m.scale = vw / feat.offsetWidth;
@@ -171,12 +211,41 @@ export function SelectedWork() {
       const b = easeInOut(
         clamp01((p - STRIPS_END) / (EXPAND_END - STRIPS_END)),
       );
+
       top.style.transform = `translate3d(${-m.top * a}px,0,0)`;
       mid.style.transform = `translate3d(${m.midEnd - m.midTravel * (1 - a)}px,0,0)`;
       bottom.style.transform = `translate3d(${-m.bottom * a}px,0,0)`;
-      feat.style.transform = `scale(${1 + (m.scale - 1) * b})`;
+
+      // Smooth scale progression for the uncropped image
+      const s = 1 + (m.scale - 1) * b;
+      feat.style.transform = `scale(${s})`;
+
+      // Calculate canvas bounds so the background canvas smoothly covers 100vw x 100svh at b = 1
+      const vw = stage.clientWidth;
+      const vh = m.vh;
+      const w0 = feat.offsetWidth || 1;
+      const h0 = feat.offsetHeight || 1;
+
+      const targetCanvasW = vw / s;
+      const targetCanvasH = vh / s;
+      const curCanvasW = w0 + (targetCanvasW - w0) * b;
+      const curCanvasH = h0 + (targetCanvasH - h0) * b;
+
+      feat.style.setProperty("--canvas-w", `${curCanvasW.toFixed(1)}px`);
+      feat.style.setProperty("--canvas-h", `${curCanvasH.toFixed(1)}px`);
+
+      // Corner radius smoothly transitions from 15px to 0px
+      const radius = (15 * (1 - b)).toFixed(2) + "px";
+      stage.style.setProperty("--featured-radius", radius);
+
+      // Card border ring fades from 1 to 0
+      stage.style.setProperty("--featured-border", (1 - b).toFixed(3));
+
+      // Surrounding strips dim to 0
       const dim = reduced ? 1 : 1 - 0.3 * clamp01((p - 0.35) / 0.2) - 0.7 * b;
       stage.style.setProperty("--dim", dim.toFixed(3));
+
+      // Label fades to 0 early in the expansion
       stage.style.setProperty("--label", (1 - clamp01(b * 3)).toFixed(3));
     };
 
@@ -242,7 +311,14 @@ export function SelectedWork() {
           ref={stageRef}
           aria-hidden
           className="sticky top-0 h-[100svh] overflow-hidden motion-reduce:relative"
-          style={{ "--dim": 1, "--label": 1 } as CSSProperties}
+          style={
+            {
+              "--dim": 1,
+              "--label": 1,
+              "--featured-radius": "15px",
+              "--featured-border": 1,
+            } as CSSProperties
+          }
         >
           <div className="grid h-full grid-rows-3 gap-1.5 md:gap-2">
             <Strip ids={lanes.top} trackRef={topRef} />
@@ -251,7 +327,7 @@ export function SelectedWork() {
               ids={lanes.middle}
               trackRef={midRef}
               featuredRef={featRef}
-              className="relative z-10"
+              className="relative z-20"
             />
             <Strip ids={lanes.bottom} trackRef={bottomRef} />
           </div>
