@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { navItems } from "@/data/home";
 import { Logo } from "@/components/ui/Logo";
@@ -12,14 +13,17 @@ import { cn } from "@/lib/utils";
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
   const [activeHref, setActiveHref] = useState("/");
+  // On routes other than the homepage, the matching nav item is active (e.g. /work → Work); hash tracking is homepage-only.
+  const currentHref = pathname === "/" ? activeHref : pathname;
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
-      if (window.scrollY < 200 && !window.location.hash) {
+      if (window.location.pathname === "/" && window.scrollY < 200 && !window.location.hash) {
         setActiveHref("/");
       }
     };
@@ -94,7 +98,7 @@ export function Navbar() {
           {/* Single Shared Sliding Liquid Glass Navigation Indicator */}
           <SlidingGlassNav
             items={navItems.filter((item) => item.label !== "Contact")}
-            activeHref={activeHref}
+            activeHref={currentHref}
             onNavigate={(href) => setActiveHref(href)}
           />
 
@@ -151,7 +155,7 @@ export function Navbar() {
                   setActiveHref(item.href);
                   setOpen(false);
                 }}
-                aria-current={activeHref === item.href ? "page" : undefined}
+                aria-current={currentHref === item.href ? "page" : undefined}
                 className="flex items-baseline justify-between py-4 font-display text-[clamp(2rem,9vw,3rem)] font-semibold leading-none tracking-[-0.03em] aria-[current=page]:text-wa-yellow"
               >
                 {item.label}

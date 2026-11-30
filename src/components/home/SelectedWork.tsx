@@ -41,37 +41,17 @@ function Tile({
     <div
       ref={featuredRef}
       className={cn(
-        "relative h-full flex-none overflow-hidden bg-surface-1",
+        "relative h-full flex-none overflow-hidden rounded-[15px] bg-surface-1",
         featured
-          ? "z-30 bg-wa-black max-w-none origin-center"
-          : "max-w-[78vw] md:max-w-none rounded-[15px]",
+          ? "z-10 bg-[#0d0d0d] max-w-none origin-center"
+          : "max-w-[78vw] md:max-w-none",
       )}
       style={{
         aspectRatio: featured ? "var(--featured-aspect, 16 / 9)" : image.ratio,
-        borderRadius: featured ? "var(--featured-radius, 15px)" : undefined,
         opacity: featured ? undefined : "var(--dim)",
       }}
     >
-      {/* Expanding backdrop canvas that ensures full-viewport coverage (100vw × 100svh) with zero gaps */}
-      {featured && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-wa-black"
-          style={{
-            width: "var(--canvas-w, 100%)",
-            height: "var(--canvas-h, 100%)",
-            borderRadius: "var(--featured-radius, 15px)",
-          }}
-        />
-      )}
-
-      {/* Main image / content container — strictly aspect-ratio locked, never cropped, never stretched */}
-      <div
-        className="relative h-full w-full overflow-hidden"
-        style={{
-          borderRadius: featured ? "var(--featured-radius, 15px)" : "inherit",
-        }}
-      >
+      <div className="relative h-full w-full overflow-hidden">
         {image.src ? (
           <Image
             src={image.src}
@@ -86,21 +66,8 @@ function Tile({
           />
         ) : (
           <div className="relative h-full w-full flex items-center justify-center bg-[#0d0d0d]">
-            <span
-              className="absolute inset-0 ring-1 ring-inset ring-white/[0.06]"
-              style={
-                featured
-                  ? {
-                      opacity: "var(--featured-border, 1)",
-                      borderRadius: "inherit",
-                    }
-                  : undefined
-              }
-            />
-            <span
-              className="type-label absolute bottom-3 left-3 text-white/30"
-              style={featured ? { opacity: "var(--label)" } : undefined}
-            >
+            <span className="absolute inset-0 ring-1 ring-inset ring-white/[0.06]" />
+            <span className="type-label absolute bottom-3 left-3 text-white/30">
               {featured && (
                 <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-wa-yellow align-middle" />
               )}
@@ -149,6 +116,8 @@ export function SelectedWork() {
   const midRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const featRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const expandedCardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const outer = outerRef.current;
@@ -157,53 +126,61 @@ export function SelectedWork() {
     const mid = midRef.current;
     const bottom = bottomRef.current;
     const feat = featRef.current;
-    if (!outer || !stage || !top || !mid || !bottom || !feat) return;
+    const overlay = overlayRef.current;
+    const expandedCard = expandedCardRef.current;
+    if (
+      !outer ||
+      !stage ||
+      !top ||
+      !mid ||
+      !bottom ||
+      !feat ||
+      !overlay ||
+      !expandedCard
+    )
+      return;
 
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    // Travel distances in px, derived from real content widths so strips never show empty ends.
-    const m = { vh: 0, top: 0, bottom: 0, midEnd: 0, midTravel: 0, scale: 1 };
+
+    // Cached measurements
+    const m = {
+      vw: 0,
+      vh: 0,
+      w0: 0,
+      h0: 0,
+      top: 0,
+      bottom: 0,
+      midEnd: 0,
+      midTravel: 0,
+    };
 
     const measure = () => {
-      const vw = stage.clientWidth;
+      m.vw = stage.clientWidth;
       m.vh = stage.clientHeight;
 
       // Dynamically select responsive aspect ratio for the featured project
-      const isMobile = vw < 768;
+      const isMobile = m.vw < 768;
       const featImg = workImages[featuredId];
       const targetAspect =
         isMobile && featImg.mobileRatio ? featImg.mobileRatio : featImg.ratio;
       stage.style.setProperty("--featured-aspect", String(targetAspect));
 
-      const room = (track: HTMLElement) => Math.max(0, track.scrollWidth - vw);
-      m.top = Math.min(room(top), vw * 1.1);
-      m.bottom = Math.min(room(bottom), vw * 1.3);
+      const room = (track: HTMLElement) => Math.max(0, track.scrollWidth - m.vw);
+      m.top = Math.min(room(top), m.vw * 1.1);
+      m.bottom = Math.min(room(bottom), m.vw * 1.3);
 
       // Middle strip ends with the featured tile centred horizontally and vertically
-      m.midEnd = vw / 2 - (feat.offsetLeft + feat.offsetWidth / 2);
+      m.midEnd = m.vw / 2 - (feat.offsetLeft + feat.offsetWidth / 2);
       m.midTravel = Math.max(
         0,
-        Math.min(vw * 0.9, m.midEnd + mid.scrollWidth - vw),
+        Math.min(m.vw * 0.9, m.midEnd + mid.scrollWidth - m.vw),
       );
 
-      // Calculate scale to fit the featured image into viewport while preserving its aspect ratio.
-      // The image uses object-contain within its locked aspect ratio, so scaling matches
-      // the limiting dimension to guarantee the entire image remains 100% visible without cropping.
-      if (feat.offsetWidth > 0 && feat.offsetHeight > 0) {
-        const originalAspect = feat.offsetWidth / feat.offsetHeight;
-        const viewportAspect = vw / m.vh;
-
-        if (originalAspect > viewportAspect) {
-          // Image is wider than viewport ratio - width is the constraint
-          m.scale = vw / feat.offsetWidth;
-        } else {
-          // Image is taller than viewport ratio - height is the constraint
-          m.scale = m.vh / feat.offsetHeight;
-        }
-      } else {
-        m.scale = 1;
-      }
+      // Measure unconstrained resting dimensions of the featured card
+      m.w0 = feat.offsetWidth || 1;
+      m.h0 = feat.offsetHeight || 1;
     };
 
     const render = (p: number) => {
@@ -212,41 +189,63 @@ export function SelectedWork() {
         clamp01((p - STRIPS_END) / (EXPAND_END - STRIPS_END)),
       );
 
+      // Phase 1: Translate gallery strips
       top.style.transform = `translate3d(${-m.top * a}px,0,0)`;
       mid.style.transform = `translate3d(${m.midEnd - m.midTravel * (1 - a)}px,0,0)`;
       bottom.style.transform = `translate3d(${-m.bottom * a}px,0,0)`;
 
-      // Smooth scale progression for the uncropped image
-      const s = 1 + (m.scale - 1) * b;
-      feat.style.transform = `scale(${s})`;
-
-      // Calculate canvas bounds so the background canvas smoothly covers 100vw x 100svh at b = 1
-      const vw = stage.clientWidth;
+      const vw = m.vw;
       const vh = m.vh;
-      const w0 = feat.offsetWidth || 1;
-      const h0 = feat.offsetHeight || 1;
+      const w0 = m.w0 || feat.offsetWidth;
+      const h0 = m.h0 || feat.offsetHeight;
 
-      const targetCanvasW = vw / s;
-      const targetCanvasH = vh / s;
-      const curCanvasW = w0 + (targetCanvasW - w0) * b;
-      const curCanvasH = h0 + (targetCanvasH - h0) * b;
+      // Center resting coordinates of the card at the end of strip travel
+      const startLeft = (vw - w0) / 2;
+      const startTop = (vh - h0) / 2;
 
-      feat.style.setProperty("--canvas-w", `${curCanvasW.toFixed(1)}px`);
-      feat.style.setProperty("--canvas-h", `${curCanvasH.toFixed(1)}px`);
+      // Phase 2: Viewport-relative expansion
+      // Starts exactly aligned with the card in the strip (startLeft, startTop, w0, h0)
+      // and smoothly expands to the full viewport: left 0, top 0, width 100vw, height 100svh
+      const curLeft = startLeft * (1 - b);
+      const curTop = startTop * (1 - b);
+      const curWidth = w0 + (vw - w0) * b;
+      const curHeight = h0 + (vh - h0) * b;
 
-      // Corner radius smoothly transitions from 15px to 0px
-      const radius = (15 * (1 - b)).toFixed(2) + "px";
-      stage.style.setProperty("--featured-radius", radius);
+      expandedCard.style.setProperty("--expand-left", `${curLeft.toFixed(1)}px`);
+      expandedCard.style.setProperty("--expand-top", `${curTop.toFixed(1)}px`);
+      expandedCard.style.setProperty("--expand-width", `${curWidth.toFixed(1)}px`);
+      expandedCard.style.setProperty(
+        "--expand-height",
+        `${curHeight.toFixed(1)}px`,
+      );
 
-      // Card border ring fades from 1 to 0
-      stage.style.setProperty("--featured-border", (1 - b).toFixed(3));
+      // Corner radius smoothly transitions: 15px -> 0px (absolutely zero rounded corners at b = 1)
+      const radius = (15 * (1 - b)).toFixed(1) + "px";
+      expandedCard.style.setProperty("--expand-radius", radius);
 
-      // Surrounding strips dim to 0
+      // Border ring fades out: 1 -> 0
+      expandedCard.style.setProperty("--expand-border", (1 - b).toFixed(3));
+
+      // Label fades out early in the expansion: 1 -> 0
+      expandedCard.style.setProperty(
+        "--expand-label",
+        (1 - clamp01(b * 3)).toFixed(3),
+      );
+
+      // Expansion overlay activation & seamless handoff from the strip card
+      if (b > 0) {
+        overlay.style.setProperty("--overlay-opacity", "1");
+        overlay.style.setProperty("--overlay-visibility", "visible");
+        feat.style.opacity = (1 - clamp01(b * 10)).toFixed(3);
+      } else {
+        overlay.style.setProperty("--overlay-opacity", "0");
+        overlay.style.setProperty("--overlay-visibility", "hidden");
+        feat.style.opacity = "1";
+      }
+
+      // Surrounding strips dim to 0 as the card expands
       const dim = reduced ? 1 : 1 - 0.3 * clamp01((p - 0.35) / 0.2) - 0.7 * b;
       stage.style.setProperty("--dim", dim.toFixed(3));
-
-      // Label fades to 0 early in the expansion
-      stage.style.setProperty("--label", (1 - clamp01(b * 3)).toFixed(3));
     };
 
     let frame = 0;
@@ -272,10 +271,10 @@ export function SelectedWork() {
     if (reduced) return () => ro.disconnect();
 
     // Only listen / hint the compositor while the section is on screen.
-    const animated = [top, mid, bottom, feat];
+    const animated = [top, mid, bottom, feat, expandedCard];
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
-        animated.forEach((el) => (el.style.willChange = "transform"));
+        animated.forEach((el) => (el.style.willChange = "transform, opacity"));
         window.addEventListener("scroll", onScroll, { passive: true });
         update();
       } else {
@@ -310,7 +309,7 @@ export function SelectedWork() {
         <div
           ref={stageRef}
           aria-hidden
-          className="sticky top-0 h-[100svh] overflow-hidden motion-reduce:relative"
+          className="sticky top-0 h-[100svh] w-full overflow-hidden motion-reduce:relative"
           style={
             {
               "--dim": 1,
@@ -320,9 +319,10 @@ export function SelectedWork() {
             } as CSSProperties
           }
         >
+          {/* Gallery strips */}
           <div className="grid h-full grid-rows-3 gap-1.5 md:gap-2">
             <Strip ids={lanes.top} trackRef={topRef} />
-            {/* Middle lane sits above the others so the featured tile can grow over them */}
+            {/* Middle lane sits above the others */}
             <Strip
               ids={lanes.middle}
               trackRef={midRef}
@@ -330,6 +330,60 @@ export function SelectedWork() {
               className="relative z-20"
             />
             <Strip ids={lanes.bottom} trackRef={bottomRef} />
+          </div>
+
+          {/* Viewport-relative expansion overlay layer: escapes all strip and row boundaries */}
+          <div
+            ref={overlayRef}
+            className="pointer-events-none absolute inset-0 z-40 overflow-hidden"
+            style={
+              {
+                opacity: "var(--overlay-opacity, 0)",
+                visibility: "var(--overlay-visibility, hidden)" as unknown as CSSProperties["visibility"],
+              }
+            }
+          >
+            <div
+              ref={expandedCardRef}
+              className="absolute overflow-hidden bg-wa-black text-white"
+              style={{
+                left: "var(--expand-left, 50%)",
+                top: "var(--expand-top, 50%)",
+                width: "var(--expand-width, 100%)",
+                height: "var(--expand-height, 100%)",
+                borderRadius: "var(--expand-radius, 15px)",
+              }}
+            >
+              {/* Card border ring fades out to 0 */}
+              <span
+                className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/[0.06]"
+                style={{ opacity: "var(--expand-border, 1)" }}
+              />
+
+              {/* Main image / content container */}
+              <div className="relative h-full w-full flex items-center justify-center">
+                {workImages[featuredId]?.src ? (
+                  <Image
+                    src={workImages[featuredId].src}
+                    alt={workImages[featuredId].alt || ""}
+                    fill
+                    sizes="100vw"
+                    loading="eager"
+                    className="object-contain"
+                  />
+                ) : (
+                  <div className="relative h-full w-full flex items-center justify-center bg-[#0d0d0d]">
+                    <span
+                      className="type-label absolute bottom-3 left-3 text-white/30"
+                      style={{ opacity: "var(--expand-label, 1)" }}
+                    >
+                      <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-wa-yellow align-middle" />
+                      {featuredId}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
 

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { NavItem } from "@/types";
 import { cn } from "@/lib/utils";
 
-interface IndicatorRect {
+export interface IndicatorRect {
   left: number;
   top: number;
   width: number;
@@ -22,7 +22,7 @@ interface SlidingGlassIndicatorProps {
  * The single, shared liquid glass capsule indicator.
  * Slides horizontally and morphs width to fit the active or hovered navigation item.
  */
-function SlidingGlassIndicator({
+export function SlidingGlassIndicator({
   rect,
   immediate,
 }: SlidingGlassIndicatorProps) {
