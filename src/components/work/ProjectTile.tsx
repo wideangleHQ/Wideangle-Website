@@ -34,7 +34,8 @@ export function ProjectTile({ project, index }: { project: WorkProject; index: n
             alt={image.alt}
             fill
             sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, 50vw"
-            className="object-cover"
+            loading={index < 4 ? "eager" : "lazy"}
+            className={image.fit === "contain" ? "object-contain" : "object-cover"}
           />
         ) : (
           <div role="img" aria-label={image.alt} className="h-full w-full" style={{ background: PLACEHOLDER_TONES[index % PLACEHOLDER_TONES.length] }} />

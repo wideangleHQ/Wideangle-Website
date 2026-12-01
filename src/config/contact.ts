@@ -89,7 +89,7 @@ export function buildDirectWhatsAppUrl(): string {
 /** Default quick WhatsApp URL */
 export const whatsAppUrl = `https://wa.me/${contactConfig.whatsAppNumber}?text=${encodeURIComponent(contactConfig.whatsAppMessage)}`;
 
-/** Footer "Consult CTO" CTA: same number, its own predefined message. Opens WhatsApp; nothing is sent automatically. */
+/** Footer "Contact Us" CTA: same number, its own predefined message. Opens WhatsApp; nothing is sent automatically. */
 export const consultCtoMessage =
   "Hello WideAngle Team! I'd like to consult with your CTO regarding a potential project. Could we connect?";
 export const consultCtoUrl = `https://wa.me/${contactConfig.whatsAppNumber}?text=${encodeURIComponent(consultCtoMessage)}`;

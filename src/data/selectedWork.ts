@@ -1,7 +1,17 @@
+import type { StaticImageData } from "next/image";
+
+import imgRuchi from "@/assets/Images/Projects/1.png";
+import imgGreenChillyz from "@/assets/Images/Projects/2.png";
+import imgBobsMomo from "@/assets/Images/Projects/3.png";
+import imgAdivasiNest from "@/assets/Images/Projects/4.png";
+import imgCareCravings from "@/assets/Images/Projects/5.png";
+import imgMoDiesel from "@/assets/Images/Projects/6.png";
+import imgFivefold from "@/assets/Images/Projects/7.png";
+
 /**
  * Selected Work gallery — single source of truth.
- * Images are placeholders until real project assets are supplied: add `src` (path in /public)
- * and `alt`, and fill `title` / `category` once approved. Never invent project details.
+ * Verified project images from src/assets/Images/Projects are mapped directly;
+ * remaining slots stay as restrained placeholders until additional assets are supplied.
  */
 
 export interface WorkImage {
@@ -10,8 +20,8 @@ export interface WorkImage {
   ratio: number;
   /** Optional mobile aspect ratio for responsive full-screen expansion */
   mobileRatio?: number;
-  src?: string;
-  mobileSrc?: string;
+  src?: StaticImageData | string;
+  mobileSrc?: StaticImageData | string;
   alt?: string;
   title: string | null;
   category: string | null;
@@ -22,8 +32,9 @@ const img = (
   ratio: number,
   extra?: {
     mobileRatio?: number;
-    src?: string;
-    mobileSrc?: string;
+    src?: StaticImageData | string;
+    mobileSrc?: StaticImageData | string;
+    alt?: string;
     title?: string;
     category?: string;
   },
@@ -33,27 +44,61 @@ const img = (
   mobileRatio: extra?.mobileRatio,
   src: extra?.src,
   mobileSrc: extra?.mobileSrc,
+  alt: extra?.alt,
   title: extra?.title ?? null,
   category: extra?.category ?? null,
 });
 
 export const workImages: Record<string, WorkImage> = Object.fromEntries(
   [
-    img("project-01", 4 / 3),
-    img("project-02", 16 / 10),
+    img("project-01", 16 / 9, {
+      src: imgRuchi,
+      alt: "Ruchi — responsive web and mobile e-commerce showcase",
+      title: "Ruchi",
+      category: "FMCG",
+    }),
+    img("project-02", 16 / 9, {
+      src: imgGreenChillyz,
+      alt: "Green Chillyz — restaurant web and mobile experience",
+      title: "Green Chillyz",
+      category: "Food & Hospitality",
+    }),
     img("project-03", 1),
-    img("project-04", 3 / 2),
+    img("project-04", 16 / 9, {
+      src: imgBobsMomo,
+      alt: "Bob's Momo — restaurant brand and web showcase",
+      title: "Bob’s Momo",
+      category: "Food & Hospitality",
+    }),
     img("project-05", 4 / 5),
-    img("project-06", 16 / 9),
+    img("project-06", 16 / 9, {
+      src: imgAdivasiNest,
+      alt: "Adivasi Nest — natural ingredients e-commerce platform",
+      title: "Adivasi Nest",
+      category: "Social Impact",
+    }),
     img("project-07", 4 / 3),
-    img("project-08", 3 / 2),
+    img("project-08", 16 / 9, {
+      src: imgCareCravings,
+      alt: "Care Cravings — healthy millet snacks web storefront",
+      title: "Care Cravings",
+      category: "Food & Hospitality",
+    }),
     img("project-09", 1),
-    img("project-10", 16 / 10),
+    img("project-10", 16 / 9, {
+      src: imgFivefold,
+      alt: "Fivefold — solar engineering and sustainable infrastructure web platform",
+      title: "Fivefold",
+      category: "Technology",
+    }),
     img("project-11", 4 / 5),
     img("project-12", 3 / 2),
-    // Landscape 16:9 on desktop; responsive 9:16 on mobile for uncropped edge-to-edge coverage.
+    // 16:9 landscape artwork — uncropped edge-to-edge expansion on desktop and aspect-safe presentation on mobile.
     img("project-featured", 16 / 9, {
-      mobileRatio: 9 / 16,
+      src: imgMoDiesel,
+      alt: "MoDiesel — on-demand commercial diesel delivery web platform",
+      title: "MoDiesel",
+      category: "Automotive & Mobility",
     }),
   ].map((i) => [i.id, i]),
 );
